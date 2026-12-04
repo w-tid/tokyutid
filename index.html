@@ -1589,7 +1589,8 @@
 				o.destination_station_code == 67 ||
 			    o.destination_station_code == 111)
 			) {
-			  destInfo.innerHTML = o.destination;
+			  destInfo.textContent = 
+				  o.destination == "元町中華" ? "元町中華街" : o.destination;
 			} else if ("destination_station_code" in o) {
 			  if ([26001, 26002, 26009].includes(linedata[curline].line_id)) {
 			    destInfo.innerHTML =
@@ -1608,10 +1609,10 @@
 			          o.destination_station_code +
 			          "</span>";
 			  }
+			}
 
-			  if (destInfo.innerHTML != "") {
-			    tra.appendChild(destInfo);
-			  }
+			if (destInfo.innerHTML != "") {
+			  tra.appendChild(destInfo);
 			}
 			  
             if (o.delay_time > 0) {

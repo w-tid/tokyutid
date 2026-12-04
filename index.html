@@ -1589,8 +1589,7 @@
 				o.destination_station_code == 67 ||
 			    o.destination_station_code == 111)
 			) {
-			  destInfo.innerHTML = 
-				  o.destination == "元町中華" ? "元町中華街" : o.destination;
+			  destInfo.innerHTML = o.destination;
 			} else if ("destination_station_code" in o) {
 			  if ([26001, 26002, 26009].includes(linedata[curline].line_id)) {
 			    destInfo.innerHTML =

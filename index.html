@@ -403,7 +403,7 @@
               station_id: 983,
               station_name: "新横浜",
               tracks:
-                "M-5,-1L-4,1M-5,1L-4,-1M-2,1L-3,-1M-2,3L-3,1M-6,-1H6M-6,1H5V4H-5V5H6M-2,3H2M2,1L3,-1M2,3L3,1M4,1L5,-1",
+                "M-5,-1L-4,1M-5,1L-4,-1M-2,1L-3,-1M-2,3L-3,1M-6,-1H6M-6,1H6M-2,3H2M2,1L3,-1M2,3L3,1M4,1L5,-1",
               plats: [0, 1],
             		  },
           ],
@@ -1170,7 +1170,7 @@
               station_id: 983,
               station_name: "新横浜",
               tracks:
-                "M-5,-1L-4,1M-5,1L-4,-1M-2,1L-3,-1M-2,3L-3,1M-6,-1H6M-6,1H5V4H-5V5H6M-2,3H2M2,1L3,-1M2,3L3,1M4,1L5,-1",
+                "M-5,-1L-4,1M-5,1L-4,-1M-2,1L-3,-1M-2,3L-3,1M-6,-1H6M-6,1H6M-2,3H2M2,1L3,-1M2,3L3,1M4,1L5,-1",
               plats: [0, 1],
             		  },
           ],
@@ -1378,6 +1378,57 @@
         return ("00" + no).slice(no < 10 ? -1 : no < 100 ? -2 : -3);
       }
 
+      const trainInformationApiKey = "YOUR_API_KEY";
+      const trainInformationUrl =
+        "https://api-challenge.odpt.org/api/v4/odpt:TrainInformation" +
+        "?odpt:operator=odpt.Operator:Tokyu&acl:consumerKey=vxedgppw0ql6341nfw2c1pfmy8o249653rosr19mnnltwtxqg8arwgo0oatqoc36"
+
+      const trainInformationLineIds = {
+        "odpt.Railway:Tokyu.Toyoko": 26001,
+        "odpt.Railway:Tokyu.Meguro": 26002,
+        "odpt.Railway:Tokyu.DenEnToshi": 26003,
+        "odpt.Railway:Tokyu.Oimachi": 26004,
+        "odpt.Railway:Tokyu.Ikegami": 26005,
+        "odpt.Railway:Tokyu.TokyuTamagawa": 26006,
+        "odpt.Railway:Tokyu.Setagaya": 26007,
+        "odpt.Railway:Tokyu.TokyuShinYokohama": 26009
+      };
+
+      function updateTrainInformation() {
+        fetch(trainInformationUrl, { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("HTTP " + response.status);
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            // API取得に成功した場合だけ、いったん全路線を通常色に戻す。
+            document.querySelectorAll("#sel button.has-info").forEach(function (button) {
+              button.classList.remove("has-info");
+            });
+
+            data.forEach(function (info) {
+              if (
+                !info["odpt:trainInformationStatus"] ||
+                info["odpt:trainInformationStatus"].ja !== "運行情報あり"
+              ) {
+                return;
+              }
+
+              var lineId = trainInformationLineIds[info["odpt:railway"]];
+              if (!lineId) return;
+
+              var button = document.querySelector("#sel button.line" + lineId);
+              if (button) button.classList.add("has-info");
+            });
+          })
+          .catch(function (error) {
+            // 取得失敗時は現在のボタン表示を維持する。
+            console.error("運行情報の取得に失敗しました:", error);
+          });
+      }
+
       var curline;
       function init() {
         curline = location.search;
@@ -1402,6 +1453,9 @@
 		  location.href = "/tokyutid/txtid.html";
 		});
 		sel.appendChild(txbtn);
+
+        updateTrainInformation();
+        setInterval(updateTrainInformation, 60000);
 
         if (!curline in linedata) return;
 
@@ -1582,7 +1636,6 @@
 
 			if (
 			  "destination" in o &&
-			  o.destination != "" && 
 			  (! ("destination_station_code" in o) ||
 			    o.destination_station_code == 33 ||
 				o.destination_station_code == 45 ||
@@ -1590,8 +1643,8 @@
 				o.destination_station_code == 67 ||
 			    o.destination_station_code == 111)
 			) {
-			  destInfo.textContent = 
-				  o.destination == "元町中華" ? "元町中華街" : o.destination;
+			  destInfo.textContent =
+			    o.destination == "元町中華" ? "元町中華街" : o.destination;
 			} else if ("destination_station_code" in o) {
 			  if ([26001, 26002, 26009].includes(linedata[curline].line_id)) {
 			    destInfo.innerHTML =
@@ -1610,10 +1663,10 @@
 			          o.destination_station_code +
 			          "</span>";
 			  }
-			}
 
-			if (destInfo.innerHTML != "") {
-			  tra.appendChild(destInfo);
+			  if (destInfo.innerHTML != "") {
+			    tra.appendChild(destInfo);
+			  }
 			}
 			  
             if (o.delay_time > 0) {
@@ -1921,6 +1974,10 @@
       }
       button.line26010 {
         background-color: #09357f;
+      }
+      /* ODPTで運行情報がある路線のボタン */
+      button.has-info {
+        background-color: #000 !important;
       }
       svg {
         z-index: 1;

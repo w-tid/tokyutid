@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 
-<!-- スクリプトをなんか他のに持ってかれて悲しいんですけど、できるなら一緒に開発したい(???) -->
 <html lang="ja" xmlns="http://www.w3.org/1999/xhtml">
   <head>
     <meta charset="utf-8" name="robots" content="noindex,nofollow,noarchive" />
@@ -1780,6 +1779,7 @@
               else if (cars == 6 && aff == "南" && no >= 9 && no <= 10)
                 formation = 2100 + no;
               else if (aff == "都" && no <= 13) formation = 6500 + no;
+			  else if (aff == "都" && no == 21) formation = 6335;
               else if (aff == "都" && no >= 34 && no <= 57)
                 formation = 6280 + no;
               else if (aff == "相" && no <= 9) formation = 21100 + no;

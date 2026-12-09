@@ -1872,6 +1872,7 @@
                     return;
                   }
                   var unit_number = data.unit_number;
+				  if (unit_number.slice(0, 2) == "00" && ["3121", "3122", "3123"].includes(unit_number.slice(2))) return;
                   if (unit_number.slice(0, 2) == "00") {
                     unit_number = "急" + unit_number.slice(2);
                   }
